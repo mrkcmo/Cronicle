@@ -7,8 +7,8 @@ variables:
   dockerRegistryServiceConnection: $(acrServiceConnection)
   containerRegistry: 'automationacrproduction.azurecr.io'
   dockerfilePath: '**/Dockerfile'  
-  imageName: automation-api
-  helmChartPath: './k8s/helm/automation-api'
+  imageName: automation-cronicle
+  helmChartPath: './k8s/helm/automation-cronicle'
   k8sCluster: 'prod-automation'
   resourceGroup: 'gAMER-Network-Automation'
   azureSubscriptionServiceConn: 'prod-azureRM-serviceconn'

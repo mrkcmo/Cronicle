@@ -1,7 +1,0 @@
-# Deploy ingress controller with the following helm v3 command:
-# DEV: helm install automation-api-controller -f ./k8s/helm/automation-api/icontroller.values.dev.yaml stable/nginx-ingress --namespace automation-api-dev
-controller:
-    service:
-      loadBalancerIP: 10.238.13.211
-      annotations:
-        service.beta.kubernetes.io/azure-load-balancer-internal: "true"

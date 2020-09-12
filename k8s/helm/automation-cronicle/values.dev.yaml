@@ -1,0 +1,48 @@
+replicaCount: 2
+
+image:
+  server: automationacrproduction.azurecr.io
+  repository: automation-cronicle
+  tag: latest-alpha
+  pullPolicy: Always
+
+nameOverride: ""
+fullnameOverride: ""
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 80
+  protocol: TCP
+  name: automation-cronicle-clusterip-svc
+
+secrets:
+  name: automation-cronicle-secrets
+
+configmap:
+  name: automation-cronicle-configmap
+  nodeEnv: dev
+
+ingress:
+  name: automation-cronicle-ingress
+  hosts: 
+    - automation-cronicle-dev.dev.sykes.com
+  rules:
+  - host: automation-cronicle-dev.dev.sykes.com
+    http: 
+      paths:
+      - path: /
+        backend:
+          serviceName: automation-cronicle-clusterip-svc
+          servicePort: 80
+  class: nginx
+  tls:
+    secretName: sykes-dev-wildcard
+
+resources: 
+  limits:
+    cpu: "2000m"
+    memory: "2G"
+  requests:
+    cpu: "2000m"
+    memory: "2G"

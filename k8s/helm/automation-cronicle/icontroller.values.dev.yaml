@@ -1,0 +1,7 @@
+# Deploy ingress controller with the following helm v3 command:
+# DEV: helm install automation-cronicle-controller -f ./k8s/helm/automation-cronicle/icontroller.values.dev.yaml stable/nginx-ingress --namespace automation-cronicle-dev
+controller:
+    service:
+      loadBalancerIP: 10.238.13.214
+      annotations:
+        service.beta.kubernetes.io/azure-load-balancer-internal: "true"

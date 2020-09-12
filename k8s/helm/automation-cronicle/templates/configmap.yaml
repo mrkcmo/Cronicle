@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.configmap.name }}
+  labels:
+{{ include "automation-cronicle.labels" . | indent 4 }}
+data:
+  nodeEnv: "{{ .Values.configmap.nodeEnv }}"

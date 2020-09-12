@@ -1,0 +1,15 @@
+# Deploy docker image to ACR (also tag with version number)
+# Dev (alpha): docker build -t "automationacrproduction.azurecr.io/automation-cronicle:latest-alpha" .
+# Dev (alpha): docker push automationacrproduction.azurecr.io/automation-cronicle:latest-alpha
+# Dev (alpha): docker build -t "automationacrproduction.azurecr.io/automation-cronicle:vX.X.X-alpha" .
+# Dev (alpha): docker push automationacrproduction.azurecr.io/automation-cronicle:vX.X.X-alpha
+# Prod: docker build -t "automationacrproduction.azurecr.io/automation-cronicle:latest" .
+# Prod: docker push automationacrproduction.azurecr.io/automation-cronicle:latest
+# Prod: docker build -t "automationacrproduction.azurecr.io/automation-cronicle:vX.X.X" .
+# Prod: docker push automationacrproduction.azurecr.io/automation-cronicle:vX.X.X
+
+# To debug charts with dev values
+helm install automation-cronicle -f automation-cronicle/values.dev.yaml --debug --dry-run 
+
+# To deploy chart to dev
+helm install automation-cronicle -f automation-cronicle/values.dev.yaml ./automation-cronicle -n automation-cronicle-dev

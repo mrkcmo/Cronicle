@@ -3,7 +3,7 @@ kind: Service
 metadata:
   name: {{ .Values.service.name }}
   labels:
-{{ include "automation-api.labels" . | indent 4 }}
+{{ include "automation-cronicle.labels" . | indent 4 }}
 spec:
   type: {{ .Values.service.type }}
   ports:
@@ -12,5 +12,5 @@ spec:
       protocol: {{ .Values.service.protocol }}
       name: http
   selector:
-    app.kubernetes.io/name: {{ include "automation-api.name" . }}
+    app.kubernetes.io/name: {{ include "automation-cronicle.name" . }}
     app.kubernetes.io/instance: {{ .Release.Name }}
