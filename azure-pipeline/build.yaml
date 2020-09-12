@@ -1,0 +1,131 @@
+trigger: none
+
+pool:
+    vmImage: 'ubuntu-latest'
+
+variables:
+  dockerRegistryServiceConnection: $(acrServiceConnection)
+  containerRegistry: 'automationacrproduction.azurecr.io'
+  dockerfilePath: '**/Dockerfile'  
+  imageName: automation-api
+  helmChartPath: './k8s/helm/automation-api'
+  k8sCluster: 'prod-automation'
+  resourceGroup: 'gAMER-Network-Automation'
+  azureSubscriptionServiceConn: 'prod-azureRM-serviceconn'
+  
+# Note regarding variables:
+  # $(optionalBuildTag): is set via Pipeline UI as a global variable
+
+jobs:
+- job: GetSemVer
+  displayName: Get Semantic Version from Application
+  timeoutInMinutes: 3
+  continueOnError: false
+  steps:
+  - task: NodeTool@0
+    inputs:
+      versionSpec: '12.13.0'
+    displayName: Install Node
+    continueOnError: false  
+  - bash: |
+      APPSEMVER=$(node -pe "require('./package.json').version")
+      echo $APPSEMVER
+      echo "##vso[task.setvariable variable=version;isOutput=true]$APPSEMVER"      
+    name: App  
+  
+- job: CreateBuildVersion
+  displayName: Create Build Identifier
+  dependsOn: GetSemVer
+  timeoutInMinutes: 2
+  continueOnError: false
+  variables:
+    appVersion: $[ dependencies.GetSemVer.outputs['App.version'] ]
+    revision: $[counter(variables['appVersion'], 0)] # create a counter that is used to increment build revision for same app version
+    buildVersion: "$(appVersion)$(optionalBuildTag)-$(Revision)"
+  steps:
+    - bash: echo "##vso[build.updatebuildnumber]$(buildVersion)" # Update build number in Pipeline UI
+    - bash: echo "##vso[task.setvariable variable=version;isOutput=true]$(buildVersion)" # build version id that includes semantic version, optional tag, and revision count
+      name: Build
+    - bash: echo "##vso[task.setvariable variable=version;isOutput=true]$(appVersion)" # app semantic version
+      name: App
+
+- job: BuildAppAndPublishContainer
+  displayName: Build App and Publish App Container
+  dependsOn: CreateBuildVersion
+  timeoutInMinutes: 15
+  continueOnError: false
+  variables:
+    appVersion: $[ dependencies.CreateBuildVersion.outputs['App.Version'] ]
+    buildVersion: $[ dependencies.CreateBuildVersion.outputs['Build.Version'] ]
+  steps:    
+  - bash: echo "##vso[task.setvariable variable=version;isOutput=true]$(buildVersion)" # build version id that includes semantic version, optional tag, and revision count
+    name: Build
+  - bash: echo "##vso[task.setvariable variable=version;isOutput=true]$(appVersion)" # app semantic version
+    name: App
+  - task: NodeTool@0
+    inputs:
+      versionSpec: '12.13.0'
+    displayName: Install Node
+    continueOnError: false  
+  - bash: |
+      npm install
+      npm run build
+  - task: Docker@2
+    displayName: Login to ACR
+    inputs:
+      command: login
+      containerRegistry: $(dockerRegistryServiceConnection)
+  - task: Docker@2
+    displayName: Build and Push Container
+    inputs:
+      command: buildAndPush      
+      repository: $(imageName)
+      dockerfile: $(dockerfilePath)      
+      tags: |
+        $(buildVersion)
+        latest$(optionalBuildTag)
+  - task: Docker@2
+    displayName: Logout of ACR
+    inputs:
+      command: logout
+      containerRegistry: $(dockerRegistryServiceConnection)
+
+- job: HelmIt
+  displayName: Helm Package Creation
+  dependsOn: BuildAppAndPublishContainer
+  timeoutInMinutes: 5
+  continueOnError: false
+  variables:
+    appVersion: $[ dependencies.BuildAppAndPublishContainer.outputs['App.version'] ]
+    buildVersion: $[ dependencies.BuildAppAndPublishContainer.outputs['Build.version'] ]
+  steps:
+  - task: HelmInstaller@1
+    displayName: Install Helm v3.0.2
+    inputs:
+      helmVersionToInstall: '3.0.2'  
+  - task: HelmDeploy@0
+    displayName: Package Helm Charts
+    inputs:
+      command: package
+      chartPath: $(helmChartPath)
+      version: $(buildVersion)
+      destination: $(Build.ArtifactStagingDirectory)
+      arguments: '--app-version $(appVersion)'
+      save: false
+      kubernetesCluster: $(k8sCluster)
+      azureResourceGroup: $(resourceGroup)
+      azureSubscription: $(azureSubscriptionServiceConn) 
+  - task: CopyFiles@2
+    displayName: Copy Helm Values Files
+    inputs:
+      sourceFolder: $(helmChartPath)
+      contents: values*.yaml
+      targetFolder: $(Build.ArtifactStagingDirectory)
+  - task: PublishBuildArtifacts@1
+    displayName: Publish Helm Artifacts
+    inputs:
+      ArtifactName: helm
+
+
+    
+

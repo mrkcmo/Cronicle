@@ -1,0 +1,56 @@
+replicaCount: 2
+
+image:
+  server: automationacrproduction.azurecr.io
+  repository: automation-api
+  tag: latest-release
+  pullPolicy: Always
+
+nameOverride: ""
+fullnameOverride: ""
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 80
+  protocol: TCP
+  name: automation-api-clusterip-svc
+
+secrets:
+  name: automation-api-secrets
+
+configmap:
+  name: automation-api-configmap
+  NETWORK_DB_SERVER: usmae2prdpaassql001.database.windows.net
+  NETWORK_DB_DATABASE: networkautomation
+  CLOUDOPS_DB_SERVER: usmae2prdpaassql001.database.windows.net
+  CLOUDOPS_DB_DATABASE: cloudautomation
+  SW_DB_SERVER: usricnms002.amer.sykes.com
+  SW_DB_DATABASE: SolarWindsOrion
+  dbPort: 1433
+  apiPort: 80
+  nodeEnv: prod
+
+ingress:
+  name: automation-api-ingress
+  hosts: 
+    - automation-api.sykes.com
+  rules:
+  - host: automation-api.sykes.com
+    http: 
+      paths:
+      - path: /
+        backend:
+          serviceName: automation-api-clusterip-svc
+          servicePort: 80
+  class: nginx
+  tls:
+    secretName: sykes-wildcard-tls
+
+resources: 
+  limits:
+    cpu: "2000m"
+    memory: "2G"
+  requests:
+    cpu: "2000m"
+    memory: "2G"

@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.configmap.name }}
+  labels:
+{{ include "automation-api.labels" . | indent 4 }}
+data:
+  NETWORK_DB_SERVER: "{{ .Values.configmap.NETWORK_DB_SERVER }}"
+  NETWORK_DB_DATABASE: "{{ .Values.configmap.NETWORK_DB_DATABASE }}"
+  dbPort: "{{ .Values.configmap.dbPort }}"
+  apiPort: "{{ .Values.configmap.apiPort }}"
+  nodeEnv: "{{ .Values.configmap.nodeEnv }}"
+  CLOUDOPS_DB_SERVER: "{{ .Values.configmap.CLOUDOPS_DB_SERVER }}"
+  CLOUDOPS_DB_DATABASE: "{{ .Values.configmap.CLOUDOPS_DB_DATABASE }}"
+  SW_DB_SERVER: "{{ .Values.configmap.SW_DB_SERVER }}"
+  SW_DB_DATABASE: "{{ .Values.configmap.SW_DB_DATABASE }}"

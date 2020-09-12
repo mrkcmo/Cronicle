@@ -1,0 +1,17 @@
+apiVersion: extensions/v1beta1
+kind: Ingress
+metadata:
+  name: {{ .Values.ingress.name }}
+  labels: 
+{{ include "automation-api.labels" . | indent 4 }}
+  annotations:
+    kubernetes.io/ingress.class: {{ .Values.ingress.class }}
+    nginx.ingress.kubernetes.io/ssl-passthrough: "false"
+    nginx.ingress.kubernetes.io/ssl-redirect: "false"
+spec:
+  tls:
+  - hosts:
+    {{- toYaml .Values.ingress.hosts | trim | nindent 4  }}
+    secretName: {{ .Values.ingress.tls.secretName }}
+  rules:
+  {{- toYaml .Values.ingress.rules | nindent 2 }}
